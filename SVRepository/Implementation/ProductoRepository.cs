@@ -1,5 +1,4 @@
 ﻿
-
 using Microsoft.Data.SqlClient;
 using SVRepository.DB;
 using SVRepository.Entities;
@@ -58,7 +57,6 @@ namespace SVRepository.Implementation
             {
                 con.Open();
 
-                var cmd = new SqlCommand("sp_crearProducto", con);
                 cmd.Parameters.AddWithValue("@IdCategoria", objeto.RefCategoria.IdCategoria);
                 cmd.Parameters.AddWithValue("@Codigo", objeto.Codigo);
                 cmd.Parameters.AddWithValue("@Descripcion", objeto.Descripcion);
