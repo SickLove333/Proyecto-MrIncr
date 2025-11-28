@@ -1,4 +1,5 @@
-﻿using SVRepository.Entities;
+﻿
+using SVRepository.Entities;
 
 namespace SVServices.Interfaces
 {

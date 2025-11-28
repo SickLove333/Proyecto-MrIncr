@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using SVRepository.DB;
 using SVRepository.Entities;
 using SVRepository.Interfaces;
@@ -10,11 +9,15 @@ namespace SVRepository.Implementation
     public class ProductoRepository : IProductoRepository
     {
         private readonly Conexion _conexion;
+
         public ProductoRepository(Conexion conexion)
         {
             _conexion = conexion;
         }
 
+        // ============================================================
+        // LISTA
+        // ============================================================
         public async Task<List<Producto>> Lista(string buscar = "")
         {
             List<Producto> lista = new List<Producto>();
@@ -25,6 +28,7 @@ namespace SVRepository.Implementation
                 var cmd = new SqlCommand("sp_listaProducto", con);
                 cmd.Parameters.AddWithValue("@Buscar", buscar);
                 cmd.CommandType = CommandType.StoredProcedure;
+
                 using (var dr = await cmd.ExecuteReaderAsync())
                 {
                     while (await dr.ReadAsync())
@@ -32,126 +36,166 @@ namespace SVRepository.Implementation
                         lista.Add(new Producto
                         {
                             IdProducto = Convert.ToInt32(dr["IdProducto"]),
-                            RefCategoria = new Categoria
-                            {
-                                IdCategoria = Convert.ToInt32(dr["IdCategoria"]),
-                                Nombre = dr["NombreCategoria"].ToString()
-                            },
                             Codigo = dr["Codigo"].ToString(),
                             Descripcion = dr["Descripcion"].ToString(),
                             PrecioCompra = Convert.ToDecimal(dr["PrecioCompra"]),
                             PrecioVenta = Convert.ToDecimal(dr["PrecioVenta"]),
                             Cantidad = Convert.ToInt32(dr["Cantidad"]),
-                            Activo = Convert.ToInt32(dr["Activo"])
+                            Activo = Convert.ToInt32(dr["Activo"]),
+
+                            // 🔥 CAMPOS SAT EXACTOS DE TU BD
+                            ClaveMedidaLocal = dr["ClaveMedidaLocal"].ToString(),
+                            ClaveUnidadSAT = dr["c_ClaveUnidadSAT"].ToString(),
+                            ClaveProdServSAT = dr["c_ClaveProdServSAT"].ToString(),
+                            ObjetoImp = dr["c_ObjetoImp"].ToString(),
+                            Impuesto = dr["c_Impuesto"].ToString(),
+
+                            RefCategoria = new Categoria
+                            {
+                                IdCategoria = Convert.ToInt32(dr["IdCategoria"]),
+                                Nombre = dr["NombreCategoria"].ToString()
+                            }
                         });
                     }
                 }
             }
+
             return lista;
         }
-        public async Task<string> Crear(Producto objeto)
+
+        // ============================================================
+        // CREAR
+        // ============================================================
+        public async Task<string> Crear(Producto p)
         {
             string respuesta = "";
 
             using (var con = _conexion.ObtenerSQLConexion())
             {
                 con.Open();
-
-                cmd.Parameters.AddWithValue("@IdCategoria", objeto.RefCategoria.IdCategoria);
-                cmd.Parameters.AddWithValue("@Codigo", objeto.Codigo);
-                cmd.Parameters.AddWithValue("@Descripcion", objeto.Descripcion);
-                cmd.Parameters.AddWithValue("@PrecioCompra", objeto.PrecioCompra);
-                cmd.Parameters.AddWithValue("@PrecioVenta", objeto.PrecioVenta);
-                cmd.Parameters.AddWithValue("@Cantidad", objeto.Cantidad);
-                cmd.Parameters.Add("@MsjError", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
+                var cmd = new SqlCommand("sp_crearProducto", con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
+                cmd.Parameters.AddWithValue("@IdCategoria", p.RefCategoria.IdCategoria);
+                cmd.Parameters.AddWithValue("@Codigo", p.Codigo);
+                cmd.Parameters.AddWithValue("@Descripcion", p.Descripcion);
+                cmd.Parameters.AddWithValue("@PrecioCompra", p.PrecioCompra);
+                cmd.Parameters.AddWithValue("@PrecioVenta", p.PrecioVenta);
+                cmd.Parameters.AddWithValue("@Cantidad", p.Cantidad);
+
+                // 🔥 CAMPOS SAT
+                cmd.Parameters.AddWithValue("@ClaveMedidaLocal", p.ClaveMedidaLocal);
+                cmd.Parameters.AddWithValue("@ClaveUnidadSAT", p.ClaveUnidadSAT);
+                cmd.Parameters.AddWithValue("@ClaveProdServSAT", p.ClaveProdServSAT);
+                cmd.Parameters.AddWithValue("@ObjetoImp", p.ObjetoImp);
+                cmd.Parameters.AddWithValue("@Impuesto", p.Impuesto);
+
+                cmd.Parameters.Add("@MsjError", SqlDbType.VarChar, 100)
+                    .Direction = ParameterDirection.Output;
 
                 try
                 {
                     await cmd.ExecuteNonQueryAsync();
-                    respuesta = Convert.ToString(cmd.Parameters["@MsjError"].Value)!;
+                    respuesta = cmd.Parameters["@MsjError"].Value?.ToString() ?? "";
                 }
-                catch
+                catch (Exception ex)
                 {
-                    respuesta = "Error(rp): No se pudo procesar";
+                    respuesta = "Error(RP): " + ex.Message;
                 }
-
             }
+
             return respuesta;
         }
-        public async Task<string> Editar(Producto objeto)
+
+        // ============================================================
+        // EDITAR
+        // ============================================================
+        public async Task<string> Editar(Producto p)
         {
             string respuesta = "";
 
             using (var con = _conexion.ObtenerSQLConexion())
             {
                 con.Open();
-
                 var cmd = new SqlCommand("sp_editarProducto", con);
-                cmd.Parameters.AddWithValue("@IdProducto", objeto.IdProducto);
-                cmd.Parameters.AddWithValue("@IdCategoria", objeto.RefCategoria.IdCategoria);
-                cmd.Parameters.AddWithValue("@Codigo", objeto.Codigo);
-                cmd.Parameters.AddWithValue("@Descripcion", objeto.Descripcion);
-                cmd.Parameters.AddWithValue("@PrecioCompra", objeto.PrecioCompra);
-                cmd.Parameters.AddWithValue("@PrecioVenta", objeto.PrecioVenta);
-                cmd.Parameters.AddWithValue("@Cantidad", objeto.Cantidad);
-                cmd.Parameters.AddWithValue("@Activo", objeto.Activo);
-                cmd.Parameters.Add("@MsjError", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
                 cmd.CommandType = CommandType.StoredProcedure;
 
+                cmd.Parameters.AddWithValue("@IdProducto", p.IdProducto);
+                cmd.Parameters.AddWithValue("@IdCategoria", p.RefCategoria.IdCategoria);
+                cmd.Parameters.AddWithValue("@Codigo", p.Codigo);
+                cmd.Parameters.AddWithValue("@Descripcion", p.Descripcion);
+                cmd.Parameters.AddWithValue("@PrecioCompra", p.PrecioCompra);
+                cmd.Parameters.AddWithValue("@PrecioVenta", p.PrecioVenta);
+                cmd.Parameters.AddWithValue("@Cantidad", p.Cantidad);
+                cmd.Parameters.AddWithValue("@Activo", p.Activo);
+
+                // 🔥 CAMPOS SAT
+                cmd.Parameters.AddWithValue("@ClaveMedidaLocal", p.ClaveMedidaLocal);
+                cmd.Parameters.AddWithValue("@ClaveUnidadSAT", p.ClaveUnidadSAT);
+                cmd.Parameters.AddWithValue("@ClaveProdServSAT", p.ClaveProdServSAT);
+                cmd.Parameters.AddWithValue("@ObjetoImp", p.ObjetoImp);
+                cmd.Parameters.AddWithValue("@Impuesto", p.Impuesto);
+
+                cmd.Parameters.Add("@MsjError", SqlDbType.VarChar, 100)
+                    .Direction = ParameterDirection.Output;
 
                 try
                 {
                     await cmd.ExecuteNonQueryAsync();
-                    respuesta = Convert.ToString(cmd.Parameters["@MsjError"].Value)!;
+                    respuesta = cmd.Parameters["@MsjError"].Value?.ToString() ?? "";
                 }
-                catch
+                catch (Exception ex)
                 {
-                    respuesta = "Error(rp): No se pudo procesar";
+                    respuesta = "Error(RP): " + ex.Message;
                 }
-
             }
+
             return respuesta;
         }
 
+        // ============================================================
+        // OBTENER POR CÓDIGO
+        // ============================================================
         public async Task<Producto> Obtener(string codigo)
         {
-
-            Producto objeto = new Producto();
+            Producto p = new Producto();
 
             using (var con = _conexion.ObtenerSQLConexion())
             {
                 con.Open();
                 var cmd = new SqlCommand("sp_obtenerProducto", con);
-                cmd.Parameters.AddWithValue("@Codigo", codigo);
                 cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Codigo", codigo);
 
                 using (var dr = await cmd.ExecuteReaderAsync())
                 {
                     if (await dr.ReadAsync())
                     {
-                        objeto = new Producto
+                        p = new Producto
                         {
                             IdProducto = Convert.ToInt32(dr["IdProducto"]),
-                            RefCategoria = new Categoria
-                            {
-                                Nombre = dr["NombreCategoria"].ToString(),
-                                RefMedida = new Medida
-                                {
-                                    Equivalente = dr["Equivalente"].ToString(),
-                                    Valor = Convert.ToInt32(dr["Valor"])
-                                }
-                            },
                             Codigo = dr["Codigo"].ToString(),
                             Descripcion = dr["Descripcion"].ToString(),
                             PrecioVenta = Convert.ToDecimal(dr["PrecioVenta"]),
-                            Cantidad = Convert.ToInt32(dr["Cantidad"])
+                            Cantidad = Convert.ToInt32(dr["Cantidad"]),
+
+                            // 🔥 CAMPOS SAT
+                            ClaveMedidaLocal = dr["ClaveMedidaLocal"].ToString(),
+                            ClaveUnidadSAT = dr["c_ClaveUnidadSAT"].ToString(),
+                            ClaveProdServSAT = dr["c_ClaveProdServSAT"].ToString(),
+                            ObjetoImp = dr["c_ObjetoImp"].ToString(),
+                            Impuesto = dr["c_Impuesto"].ToString(),
+
+                            RefCategoria = new Categoria
+                            {
+                                Nombre = dr["NombreCategoria"].ToString()
+                            }
                         };
                     }
                 }
             }
-            return objeto;
+
+            return p;
         }
     }
 }

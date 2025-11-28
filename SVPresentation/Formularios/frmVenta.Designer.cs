@@ -2,255 +2,271 @@
 {
     partial class frmVenta
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        // ============================================================
+        // Dispose
+        // ============================================================
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+            { components.Dispose(); }
             base.Dispose(disposing);
         }
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            btnBuscar = new Button();
-            label7 = new Label();
-            txbPagoCon = new TextBox();
-            label6 = new Label();
-            txbNombreCliente = new TextBox();
-            label4 = new Label();
-            txbCodigoProducto = new TextBox();
-            label3 = new Label();
-            label2 = new Label();
-            label1 = new Label();
-            label5 = new Label();
-            label8 = new Label();
-            lblTotal = new Label();
-            dgvDetalleVenta = new DataGridView();
-            btnRegistrar = new Button();
-            txbCambio = new TextBox();
-            ((System.ComponentModel.ISupportInitialize)dgvDetalleVenta).BeginInit();
-            SuspendLayout();
-            // 
-            // btnBuscar
-            // 
-            btnBuscar.BackColor = Color.White;
-            btnBuscar.Cursor = Cursors.Hand;
-            btnBuscar.FlatStyle = FlatStyle.Flat;
-            btnBuscar.Location = new Point(497, 79);
-            btnBuscar.Name = "btnBuscar";
-            btnBuscar.Size = new Size(75, 23);
-            btnBuscar.TabIndex = 36;
-            btnBuscar.Text = "Buscar";
-            btnBuscar.UseVisualStyleBackColor = false;
-            btnBuscar.Click += btnBuscar_Click;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.BackColor = Color.White;
-            label7.Location = new Point(237, 356);
-            label7.Name = "label7";
-            label7.Size = new Size(60, 15);
-            label7.TabIndex = 30;
-            label7.Text = "Pago con:";
-            // 
-            // txbPagoCon
-            // 
-            txbPagoCon.Location = new Point(303, 353);
-            txbPagoCon.Name = "txbPagoCon";
-            txbPagoCon.Size = new Size(123, 23);
-            txbPagoCon.TabIndex = 29;
-            txbPagoCon.KeyDown += txbPagoCon_KeyDown;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.BackColor = Color.White;
-            label6.Location = new Point(442, 356);
-            label6.Name = "label6";
-            label6.Size = new Size(52, 15);
-            label6.TabIndex = 28;
-            label6.Text = "Cambio:";
-            // 
-            // txbNombreCliente
-            // 
-            txbNombreCliente.Location = new Point(25, 136);
-            txbNombreCliente.Name = "txbNombreCliente";
-            txbNombreCliente.Size = new Size(547, 23);
-            txbNombreCliente.TabIndex = 25;
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.BackColor = Color.White;
-            label4.Location = new Point(25, 118);
-            label4.Name = "label4";
-            label4.Size = new Size(94, 15);
-            label4.TabIndex = 24;
-            label4.Text = "Nombre Cliente:";
-            // 
+            this.label1 = new System.Windows.Forms.Label();
+            this.txbCodigoProducto = new System.Windows.Forms.TextBox();
+            this.btnBuscar = new System.Windows.Forms.Button();
+            this.dgvDetalleVenta = new System.Windows.Forms.DataGridView();
+
+            this.labelCliente = new System.Windows.Forms.Label();
+            this.txbNombreCliente = new System.Windows.Forms.TextBox();
+
+            // RFC
+            this.labelRFC = new System.Windows.Forms.Label();
+            this.txbRFCCliente = new System.Windows.Forms.TextBox();
+            this.btnBuscarCliente = new System.Windows.Forms.Button();
+
+            // TOTALES
+            this.labelSubTotal = new System.Windows.Forms.Label();
+            this.lblSubTotal = new System.Windows.Forms.Label();
+
+            this.labelIva = new System.Windows.Forms.Label();
+            this.lblIva = new System.Windows.Forms.Label();
+
+            this.labelTotal = new System.Windows.Forms.Label();
+            this.lblTotal = new System.Windows.Forms.Label();
+
+            // Pago
+            this.labelPagoCon = new System.Windows.Forms.Label();
+            this.txbPagoCon = new System.Windows.Forms.TextBox();
+
+            this.labelCambio = new System.Windows.Forms.Label();
+            this.txbCambio = new System.Windows.Forms.TextBox();
+
+            // Tipo comprobante
+            this.labelTipoComprobante = new System.Windows.Forms.Label();
+            this.cbbTipoComprobante = new System.Windows.Forms.ComboBox();
+
+            // Registrar
+            this.btnRegistrar = new System.Windows.Forms.Button();
+
+            ((System.ComponentModel.ISupportInitialize)(this.dgvDetalleVenta)).BeginInit();
+            this.SuspendLayout();
+
+            // ============================================================
+            // LABEL "Código producto"
+            // ============================================================
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.label1.Location = new System.Drawing.Point(25, 20);
+            this.label1.Text = "Código producto:";
+
+            // ============================================================
             // txbCodigoProducto
-            // 
-            txbCodigoProducto.Location = new Point(25, 80);
-            txbCodigoProducto.Name = "txbCodigoProducto";
-            txbCodigoProducto.Size = new Size(455, 23);
-            txbCodigoProducto.TabIndex = 23;
-            txbCodigoProducto.KeyDown += txbCodigoProducto_KeyDown;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.BackColor = Color.White;
-            label3.Location = new Point(25, 62);
-            label3.Name = "label3";
-            label3.Size = new Size(101, 15);
-            label3.TabIndex = 22;
-            label3.Text = "Codigo Producto:";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Location = new Point(12, 18);
-            label2.Name = "label2";
-            label2.Size = new Size(73, 15);
-            label2.TabIndex = 21;
-            label2.Text = "Nueva Venta";
-            // 
-            // label1
-            // 
-            label1.BackColor = Color.White;
-            label1.Location = new Point(12, 48);
-            label1.Name = "label1";
-            label1.Size = new Size(740, 340);
-            label1.TabIndex = 20;
-            // 
-            // label5
-            // 
-            label5.BackColor = Color.FromArgb(189, 48, 57);
-            label5.Location = new Point(592, 65);
-            label5.Name = "label5";
-            label5.Size = new Size(145, 97);
-            label5.TabIndex = 39;
-            // 
-            // label8
-            // 
-            label8.BackColor = Color.FromArgb(189, 48, 57);
-            label8.Font = new Font("Segoe UI", 18F);
-            label8.ForeColor = Color.White;
-            label8.Location = new Point(629, 80);
-            label8.Name = "label8";
-            label8.Size = new Size(70, 32);
-            label8.TabIndex = 40;
-            label8.Text = "Total:";
-            // 
-            // lblTotal
-            // 
-            lblTotal.BackColor = Color.FromArgb(189, 48, 57);
-            lblTotal.Font = new Font("Segoe UI", 18F);
-            lblTotal.ForeColor = Color.White;
-            lblTotal.Location = new Point(592, 118);
-            lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(145, 32);
-            lblTotal.TabIndex = 41;
-            lblTotal.Text = "0";
-            lblTotal.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // dgvDetalleVenta
-            // 
-            dgvDetalleVenta.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvDetalleVenta.Location = new Point(25, 175);
-            dgvDetalleVenta.Name = "dgvDetalleVenta";
-            dgvDetalleVenta.Size = new Size(712, 161);
-            dgvDetalleVenta.TabIndex = 42;
-            dgvDetalleVenta.CellContentClick += dgvDetalleVenta_CellContentClick;
-            // 
-            // btnRegistrar
-            // 
-            btnRegistrar.BackColor = Color.White;
-            btnRegistrar.FlatStyle = FlatStyle.Flat;
-            btnRegistrar.ForeColor = Color.FromArgb(30, 90, 195);
-            btnRegistrar.Location = new Point(662, 353);
-            btnRegistrar.Name = "btnRegistrar";
-            btnRegistrar.Size = new Size(75, 23);
-            btnRegistrar.TabIndex = 43;
-            btnRegistrar.Text = "Registrar";
-            btnRegistrar.UseVisualStyleBackColor = false;
-            btnRegistrar.Click += btnRegistrar_Click;
-            // 
-            // txbCambio
-            // 
-            txbCambio.Location = new Point(497, 353);
-            txbCambio.Name = "txbCambio";
-            txbCambio.ReadOnly = true;
-            txbCambio.Size = new Size(123, 23);
-            txbCambio.TabIndex = 44;
-            // 
-            // frmVenta
-            // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(764, 407);
-            Controls.Add(txbCambio);
-            Controls.Add(btnRegistrar);
-            Controls.Add(dgvDetalleVenta);
-            Controls.Add(lblTotal);
-            Controls.Add(label8);
-            Controls.Add(label5);
-            Controls.Add(btnBuscar);
-            Controls.Add(label7);
-            Controls.Add(txbPagoCon);
-            Controls.Add(label6);
-            Controls.Add(txbNombreCliente);
-            Controls.Add(label4);
-            Controls.Add(txbCodigoProducto);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(label1);
-            FormBorderStyle = FormBorderStyle.None;
-            Name = "frmVenta";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "frmVenta";
-            Load += frmVenta_Load;
-            ((System.ComponentModel.ISupportInitialize)dgvDetalleVenta).EndInit();
-            ResumeLayout(false);
-            PerformLayout();
+            // ============================================================
+            this.txbCodigoProducto.Location = new System.Drawing.Point(150, 18);
+            this.txbCodigoProducto.Size = new System.Drawing.Size(180, 23);
+            this.txbCodigoProducto.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txbCodigoProducto_KeyDown);
+
+            // ============================================================
+            // btnBuscar Producto
+            // ============================================================
+            this.btnBuscar.Location = new System.Drawing.Point(340, 17);
+            this.btnBuscar.Size = new System.Drawing.Size(90, 25);
+            this.btnBuscar.Text = "Buscar";
+            this.btnBuscar.Click += new System.EventHandler(this.btnBuscar_Click);
+
+            // ============================================================
+            // DataGridView Detalle
+            // ============================================================
+            this.dgvDetalleVenta.Location = new System.Drawing.Point(25, 120);
+            this.dgvDetalleVenta.Size = new System.Drawing.Size(800, 260);
+            this.dgvDetalleVenta.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvDetalleVenta_CellContentClick);
+
+            // ============================================================
+            // Nombre cliente
+            // ============================================================
+            this.labelCliente.AutoSize = true;
+            this.labelCliente.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelCliente.Location = new System.Drawing.Point(25, 60);
+            this.labelCliente.Text = "Nombre cliente:";
+
+            this.txbNombreCliente.Location = new System.Drawing.Point(150, 58);
+            this.txbNombreCliente.Size = new System.Drawing.Size(200, 23);
+
+            // ============================================================
+            // RFC Cliente
+            // ============================================================
+            this.labelRFC.AutoSize = true;
+            this.labelRFC.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelRFC.Location = new System.Drawing.Point(380, 60);
+            this.labelRFC.Text = "RFC:";
+
+            this.txbRFCCliente.Location = new System.Drawing.Point(420, 58);
+            this.txbRFCCliente.Size = new System.Drawing.Size(160, 23);
+
+            this.btnBuscarCliente.Location = new System.Drawing.Point(590, 57);
+            this.btnBuscarCliente.Size = new System.Drawing.Size(90, 25);
+            this.btnBuscarCliente.Text = "Buscar RFC";
+            this.btnBuscarCliente.Click += new System.EventHandler(this.btnBuscarCliente_Click);
+
+            // ============================================================
+            // TOTALES
+            // ============================================================
+            // SubTotal
+            this.labelSubTotal.AutoSize = true;
+            this.labelSubTotal.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelSubTotal.Location = new System.Drawing.Point(25, 400);
+            this.labelSubTotal.Text = "SubTotal:";
+
+            this.lblSubTotal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSubTotal.Location = new System.Drawing.Point(100, 400);
+            this.lblSubTotal.Size = new System.Drawing.Size(100, 23);
+            this.lblSubTotal.Text = "0.00";
+
+            // IVA
+            this.labelIva.AutoSize = true;
+            this.labelIva.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelIva.Location = new System.Drawing.Point(25, 430);
+            this.labelIva.Text = "IVA (16%):";
+
+            this.lblIva.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblIva.Location = new System.Drawing.Point(100, 430);
+            this.lblIva.Size = new System.Drawing.Size(100, 23);
+            this.lblIva.Text = "0.00";
+
+            // TOTAL
+            this.labelTotal.AutoSize = true;
+            this.labelTotal.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.labelTotal.Location = new System.Drawing.Point(25, 460);
+            this.labelTotal.Text = "TOTAL:";
+
+            this.lblTotal.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblTotal.Location = new System.Drawing.Point(100, 460);
+            this.lblTotal.Size = new System.Drawing.Size(120, 25);
+            this.lblTotal.Text = "0.00";
+
+            // ============================================================
+            // Pago con / Cambio
+            // ============================================================
+            this.labelPagoCon.AutoSize = true;
+            this.labelPagoCon.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelPagoCon.Location = new System.Drawing.Point(300, 400);
+            this.labelPagoCon.Text = "Pago con:";
+
+            this.txbPagoCon.Location = new System.Drawing.Point(370, 398);
+            this.txbPagoCon.Size = new System.Drawing.Size(100, 23);
+            this.txbPagoCon.KeyDown += new KeyEventHandler(this.txbPagoCon_KeyDown);
+
+            this.labelCambio.AutoSize = true;
+            this.labelCambio.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelCambio.Location = new System.Drawing.Point(300, 430);
+            this.labelCambio.Text = "Cambio:";
+
+            this.txbCambio.Location = new System.Drawing.Point(370, 428);
+            this.txbCambio.Size = new System.Drawing.Size(100, 23);
+            this.txbCambio.ReadOnly = true;
+
+            // ============================================================
+            // Tipo de comprobante
+            // ============================================================
+            this.labelTipoComprobante.AutoSize = true;
+            this.labelTipoComprobante.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.labelTipoComprobante.Location = new System.Drawing.Point(300, 460);
+            this.labelTipoComprobante.Text = "Tipo:";
+
+            this.cbbTipoComprobante.Location = new System.Drawing.Point(370, 458);
+            this.cbbTipoComprobante.Size = new System.Drawing.Size(120, 23);
+
+            // ============================================================
+            // Botón Registrar
+            // ============================================================
+            this.btnRegistrar.Location = new System.Drawing.Point(650, 440);
+            this.btnRegistrar.Size = new System.Drawing.Size(150, 40);
+            this.btnRegistrar.Text = "Registrar Venta";
+            this.btnRegistrar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnRegistrar.Click += new System.EventHandler(this.btnRegistrar_Click);
+
+            // ============================================================
+            // FORM
+            // ============================================================
+            this.ClientSize = new System.Drawing.Size(870, 510);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.txbCodigoProducto);
+            this.Controls.Add(this.btnBuscar);
+            this.Controls.Add(this.dgvDetalleVenta);
+
+            this.Controls.Add(this.labelCliente);
+            this.Controls.Add(this.txbNombreCliente);
+
+            this.Controls.Add(this.labelRFC);
+            this.Controls.Add(this.txbRFCCliente);
+            this.Controls.Add(this.btnBuscarCliente);
+
+            this.Controls.Add(this.labelSubTotal);
+            this.Controls.Add(this.lblSubTotal);
+
+            this.Controls.Add(this.labelIva);
+            this.Controls.Add(this.lblIva);
+
+            this.Controls.Add(this.labelTotal);
+            this.Controls.Add(this.lblTotal);
+
+            this.Controls.Add(this.labelPagoCon);
+            this.Controls.Add(this.txbPagoCon);
+
+            this.Controls.Add(this.labelCambio);
+            this.Controls.Add(this.txbCambio);
+
+            this.Controls.Add(this.labelTipoComprobante);
+            this.Controls.Add(this.cbbTipoComprobante);
+
+            this.Controls.Add(this.btnRegistrar);
+
+            this.Text = "Registrar Venta";
+            this.Load += new System.EventHandler(this.frmVenta_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvDetalleVenta)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         #endregion
 
-        private Button btnGuardar;
-        private Button btnBuscar;
-        private TextBox txbCorreo;
-        private Label label7;
-        private TextBox txbPagoCon;
-        private Label label6;
-        private TextBox txbNombreCliente;
-        private Label label4;
-        private TextBox txbCodigoProducto;
-        private Label label3;
-        private Label label2;
-        private Label label1;
-        private Label label5;
-        private Label label8;
-        private Label lblTotal;
-        private DataGridView dgvDetalleVenta;
-        private Button btnRegistrar;
-        private TextBox txbCambio;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.TextBox txbCodigoProducto;
+        private System.Windows.Forms.Button btnBuscar;
+        private System.Windows.Forms.DataGridView dgvDetalleVenta;
+
+        private System.Windows.Forms.Label labelCliente;
+        private System.Windows.Forms.TextBox txbNombreCliente;
+
+        private System.Windows.Forms.Label labelRFC;
+        private System.Windows.Forms.TextBox txbRFCCliente;
+        private System.Windows.Forms.Button btnBuscarCliente;
+
+        private System.Windows.Forms.Label labelSubTotal;
+        private System.Windows.Forms.Label lblSubTotal;
+
+        private System.Windows.Forms.Label labelIva;
+        private System.Windows.Forms.Label lblIva;
+
+        private System.Windows.Forms.Label labelTotal;
+        private System.Windows.Forms.Label lblTotal;
+
+        private System.Windows.Forms.Label labelPagoCon;
+        private System.Windows.Forms.TextBox txbPagoCon;
+
+        private System.Windows.Forms.Label labelCambio;
+        private System.Windows.Forms.TextBox txbCambio;
+
+        private System.Windows.Forms.Label labelTipoComprobante;
+        private System.Windows.Forms.ComboBox cbbTipoComprobante;
+
+        private System.Windows.Forms.Button btnRegistrar;
     }
 }

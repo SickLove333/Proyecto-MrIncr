@@ -1,18 +1,16 @@
 ﻿using SVPresentation.Utilidades.Objetos;
 using SVPresentation.Utilidades;
 using SVPresentation.ViewModels;
-using SVServices.Implementation;
 using SVServices.Interfaces;
+using SVRepository.Entities;
+
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using SVRepository.Entities;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
 
 namespace SVPresentation.Formularios
 {
@@ -20,30 +18,102 @@ namespace SVPresentation.Formularios
     {
         private readonly IProductoService _productoService;
         private readonly ICategoriaService _categoriaService;
-        public frmProducto(ICategoriaService categoriaService, IProductoService productoService)
+        private readonly IMedidaLocalService _medidaLocalService;
+        private readonly IUnidadSATService _unidadSATService;
+        private readonly IProdServSATService _prodServSATService;
+        private readonly IObjetoImpuestoSATService _objetoImpService;
+        private readonly IImpuestoSATService _impuestoSATService;
+
+        // ============================================================
+        // CONSTRUCTOR
+        // ============================================================
+        public frmProducto(
+            ICategoriaService categoriaService,
+            IProductoService productoService,
+            IMedidaLocalService medidaLocalService,
+            IUnidadSATService unidadSATService,
+            IProdServSATService prodServSATService,
+            IObjetoImpuestoSATService objetoImpService,
+            IImpuestoSATService impuestoSATService)
         {
             InitializeComponent();
+
             _categoriaService = categoriaService;
             _productoService = productoService;
+            _medidaLocalService = medidaLocalService;
+            _unidadSATService = unidadSATService;
+            _prodServSATService = prodServSATService;
+            _objetoImpService = objetoImpService;
+            _impuestoSATService = impuestoSATService;
         }
 
-        public void MostrarTab(string tabName)
+        // ============================================================
+        // LOAD
+        // ============================================================
+        private async void frmProducto_Load(object sender, EventArgs e)
         {
-            var TabsMenu = new TabPage[] { tabLista, tabNuevo, tabEditar };
+            MostrarTab(tabLista.Name);
+            dgvProductos.ImplementarConfiguracion("Editar");
 
-            foreach (var tab in TabsMenu)
-            {
-                if (tab.Name != tabName)
-                {
-                    tab.Parent = null;
-                }
-                else
-                {
-                    tab.Parent = tabControlMain;
-                }
-            }
+            txbPrecioCompraNuevo.ValidarNumero();
+            txbPrecioCompraEditar.ValidarNumero();
+            txbPrecioVentaNuevo.ValidarNumero();
+            txbPrecioVentaEditar.ValidarNumero();
+
+            await CargarCombosSAT();
+            await CargarCategorias();
+            await MostrarProductos();
         }
 
+        // ============================================================
+        // CARGA DE CATÁLOGOS SAT
+        // ============================================================
+        private async Task CargarCombosSAT()
+        {
+            // Medida Local
+            var medidas = await _medidaLocalService.Lista();
+            cbbMedidaLocalNuevo.InsertarItems(medidas.Select(m =>
+                new OpcionCombo { Texto = $"{m.Clave} - {m.Descripcion}", Valor = m.Clave }).ToArray());
+
+            cbbMedidaLocalEditar.InsertarItems(medidas.Select(m =>
+                new OpcionCombo { Texto = $"{m.Clave} - {m.Descripcion}", Valor = m.Clave }).ToArray());
+
+            // Unidad SAT
+            var unidadesSAT = await _unidadSATService.Lista();
+            cbbUnidadSATNuevo.InsertarItems(unidadesSAT.Select(u =>
+                new OpcionCombo { Texto = $"{u.ClaveUnidad} - {u.Nombre}", Valor = u.ClaveUnidad }).ToArray());
+
+            cbbUnidadSATEditar.InsertarItems(unidadesSAT.Select(u =>
+                new OpcionCombo { Texto = $"{u.ClaveUnidad} - {u.Nombre}", Valor = u.ClaveUnidad }).ToArray());
+
+            // ProdServ
+            var prodServ = await _prodServSATService.Lista();
+            cbbProdServNuevo.InsertarItems(prodServ.Select(p =>
+                new OpcionCombo { Texto = $"{p.ClaveProdServ} - {p.Descripcion}", Valor = p.ClaveProdServ }).ToArray());
+
+            cbbProdServEditar.InsertarItems(prodServ.Select(p =>
+                new OpcionCombo { Texto = $"{p.ClaveProdServ} - {p.Descripcion}", Valor = p.ClaveProdServ }).ToArray());
+
+            // Objeto Impuesto
+            var objetoImp = await _objetoImpService.Lista();
+            cbbObjetoImpNuevo.InsertarItems(objetoImp.Select(o =>
+                new OpcionCombo { Texto = $"{o.ClaveObjeto} - {o.Descripcion}", Valor = o.ClaveObjeto }).ToArray());
+
+            cbbObjetoImpEditar.InsertarItems(objetoImp.Select(o =>
+                new OpcionCombo { Texto = $"{o.ClaveObjeto} - {o.Descripcion}", Valor = o.ClaveObjeto }).ToArray());
+
+            // Impuesto SAT
+            var impuestos = await _impuestoSATService.Lista();
+            cbbImpuestoNuevo.InsertarItems(impuestos.Select(i =>
+                new OpcionCombo { Texto = $"{i.ClaveImpuesto} - {i.Descripcion}", Valor = i.ClaveImpuesto }).ToArray());
+
+            cbbImpuestoEditar.InsertarItems(impuestos.Select(i =>
+                new OpcionCombo { Texto = $"{i.ClaveImpuesto} - {i.Descripcion}", Valor = i.ClaveImpuesto }).ToArray());
+        }
+
+        // ============================================================
+        // LISTA DE PRODUCTOS
+        // ============================================================
         private async Task MostrarProductos(string buscar = "")
         {
             var listaProductos = await _productoService.Lista(buscar);
@@ -53,13 +123,18 @@ namespace SVPresentation.Formularios
                 IdProducto = item.IdProducto,
                 Codigo = item.Codigo,
                 Descripcion = item.Descripcion,
-                IdCategoria = item.RefCategoria.IdCategoria,
                 Categoria = item.RefCategoria.Nombre,
+                IdCategoria = item.RefCategoria.IdCategoria,
                 PrecioCompra = item.PrecioCompra.ToString("0.00"),
                 PrecioVenta = item.PrecioVenta.ToString("0.00"),
                 Cantidad = item.Cantidad,
                 Activo = item.Activo,
-                Habilitado = item.Activo == 1 ? "Si" : "No"
+                Habilitado = item.Activo == 1 ? "Sí" : "No",
+                ClaveProdServSAT = item.ClaveProdServSAT,
+                ClaveUnidadSAT = item.ClaveUnidadSAT,
+                ClaveMedidaLocal = item.ClaveMedidaLocal,
+                ObjetoImp = item.ObjetoImp,
+                Impuesto = item.Impuesto
             }).ToList();
 
             dgvProductos.DataSource = listaVM;
@@ -67,24 +142,14 @@ namespace SVPresentation.Formularios
             dgvProductos.Columns["IdProducto"].Visible = false;
             dgvProductos.Columns["IdCategoria"].Visible = false;
             dgvProductos.Columns["Activo"].Visible = false;
-            dgvProductos.Columns["Descripcion"].Width = 200;
+
+            dgvProductos.Columns["Descripcion"].Width = 250;
         }
 
-        private async void frmProducto_Load(object sender, EventArgs e)
+        private async Task CargarCategorias()
         {
-            MostrarTab(tabLista.Name);
-            dgvProductos.ImplementarConfiguracion("Editar");
-            txbPrecioCompraNuevo.ValidarNumero();
-            txbPrecioCompraEditar.ValidarNumero();
-            txbPrecioVentaNuevo.ValidarNumero();
-            txbPrecioVentaEditar.ValidarNumero();
-            await MostrarProductos();
-
-            OpcionCombo[] itemsHabilitado = new OpcionCombo[] {
-                new OpcionCombo{Texto="Si", Valor= 1},
-                new OpcionCombo{Texto="No", Valor= 0},
-            };
             var listaCategoria = await _categoriaService.Lista();
+
             var items = listaCategoria
                 .Where(item => item.Activo == 1)
                 .Select(item => new OpcionCombo { Texto = item.Nombre, Valor = item.IdCategoria })
@@ -93,8 +158,23 @@ namespace SVPresentation.Formularios
             cbbCategoriaNuevo.InsertarItems(items);
             cbbCategoriaEditar.InsertarItems(items);
 
+            OpcionCombo[] itemsHabilitado = new OpcionCombo[]
+            {
+                new OpcionCombo{Texto="Sí", Valor=1},
+                new OpcionCombo{Texto="No", Valor=0},
+            };
             cbbHabilitado.InsertarItems(itemsHabilitado);
+        }
 
+        // ============================================================
+        // PESTAÑAS
+        // ============================================================
+        public void MostrarTab(string tabName)
+        {
+            var Tabs = new TabPage[] { tabLista, tabNuevo, tabEditar };
+
+            foreach (var t in Tabs)
+                t.Parent = t.Name == tabName ? tabControlMain : null;
         }
 
         private async void btnBuscar_Click(object sender, EventArgs e)
@@ -105,13 +185,23 @@ namespace SVPresentation.Formularios
         private void btnNuevoLista_Click(object sender, EventArgs e)
         {
             MostrarTab(tabNuevo.Name);
-            cbbCategoriaNuevo.SelectedIndex = -1;
+            LimpiarNuevo();
+        }
+
+        private void LimpiarNuevo()
+        {
             txbCodigoNuevo.Text = "";
             txbDescripcionNuevo.Text = "";
             txbPrecioCompraNuevo.Text = "";
             txbPrecioVentaNuevo.Text = "";
             txbCantidadNuevo.Value = 0;
-            cbbCategoriaNuevo.Select();
+
+            cbbCategoriaNuevo.SelectedIndex = -1;
+            cbbMedidaLocalNuevo.SelectedIndex = -1;
+            cbbUnidadSATNuevo.SelectedIndex = -1;
+            cbbProdServNuevo.SelectedIndex = -1;
+            cbbObjetoImpNuevo.SelectedIndex = -1;
+            cbbImpuestoNuevo.SelectedIndex = -1;
         }
 
         private void btnVolverNuevo_Click(object sender, EventArgs e)
@@ -119,182 +209,136 @@ namespace SVPresentation.Formularios
             MostrarTab(tabLista.Name);
         }
 
+        // ============================================================
+        // NUEVO PRODUCTO
+        // ============================================================
         private async void btnGuardaNuevo_Click(object sender, EventArgs e)
         {
-            if (txbCodigoNuevo.Text.Trim() == "")
+            if (!ValidarNuevo()) return;
+
+            decimal pc = Convert.ToDecimal(txbPrecioCompraNuevo.Text);
+            decimal pv = Convert.ToDecimal(txbPrecioVentaNuevo.Text);
+
+            var p = new Producto
             {
-                MessageBox.Show("Debe ingresar el codigo");
-                return;
-            }
-            if (txbDescripcionNuevo.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar la descripcion");
-                return;
-            }
-
-            if (txbPrecioCompraNuevo.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar el precio compra");
-                return;
-            }
-
-            if (txbPrecioVentaNuevo.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar el precio venta");
-                return;
-            }
-
-            if (txbCantidadNuevo.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar la cantidad");
-                return;
-            }
-
-
-            decimal preciocompra = 0;
-            decimal precioventa = 0;
-
-            if (!decimal.TryParse(txbPrecioCompraNuevo.Text, out preciocompra))
-            {
-                MessageBox.Show("Precio compra - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                txbPrecioCompraNuevo.Select();
-                return;
-            }
-
-            if (!decimal.TryParse(txbPrecioVentaNuevo.Text, out precioventa))
-            {
-                MessageBox.Show("Precio venta - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                txbPrecioVentaNuevo.Select();
-                return;
-            }
-
-
-            var objeto = new Producto
-            {
-                RefCategoria = new Categoria { IdCategoria = ((OpcionCombo)cbbCategoriaNuevo.SelectedItem!).Valor },
+                RefCategoria = new Categoria { IdCategoria = ((OpcionCombo)cbbCategoriaNuevo.SelectedItem).Valor },
                 Codigo = txbCodigoNuevo.Text.Trim(),
                 Descripcion = txbDescripcionNuevo.Text.Trim(),
-                PrecioCompra = preciocompra,
-                PrecioVenta = precioventa,
-                Cantidad = Convert.ToInt32(txbCantidadNuevo.Value)
+                PrecioCompra = pc,
+                PrecioVenta = pv,
+                Cantidad = (int)txbCantidadNuevo.Value,
+
+                ClaveMedidaLocal = ((OpcionCombo)cbbMedidaLocalNuevo.SelectedItem).Valor.ToString(),
+                ClaveUnidadSAT = ((OpcionCombo)cbbUnidadSATNuevo.SelectedItem).Valor.ToString(),
+                ClaveProdServSAT = ((OpcionCombo)cbbProdServNuevo.SelectedItem).Valor.ToString(),
+                ObjetoImp = ((OpcionCombo)cbbObjetoImpNuevo.SelectedItem).Valor.ToString(),
+                Impuesto = ((OpcionCombo)cbbImpuestoNuevo.SelectedItem).Valor.ToString(),
             };
 
-            var respuesta = await _productoService.Crear(objeto);
-
-            if (respuesta != "")
+            var resp = await _productoService.Crear(p);
+            if (resp != "")
             {
-                MessageBox.Show(respuesta);
-            }
-            else
-            {
-                await MostrarProductos();
-                MostrarTab(tabLista.Name);
+                MessageBox.Show(resp);
+                return;
             }
 
+            await MostrarProductos();
+            MostrarTab(tabLista.Name);
         }
 
+        private bool ValidarNuevo()
+        {
+            if (string.IsNullOrWhiteSpace(txbCodigoNuevo.Text)) { MessageBox.Show("Código requerido"); return false; }
+            if (string.IsNullOrWhiteSpace(txbDescripcionNuevo.Text)) { MessageBox.Show("Descripción requerida"); return false; }
+            if (string.IsNullOrWhiteSpace(txbPrecioCompraNuevo.Text)) return false;
+            if (string.IsNullOrWhiteSpace(txbPrecioVentaNuevo.Text)) return false;
+            if (cbbCategoriaNuevo.SelectedItem == null) return false;
+            if (cbbMedidaLocalNuevo.SelectedItem == null) return false;
+            if (cbbUnidadSATNuevo.SelectedItem == null) return false;
+            if (cbbProdServNuevo.SelectedItem == null) return false;
+            if (cbbObjetoImpNuevo.SelectedItem == null) return false;
+            if (cbbImpuestoNuevo.SelectedItem == null) return false;
+
+            return true;
+        }
+
+        // ============================================================
+        // EDITAR PRODUCTO
+        // ============================================================
         private void dgvProductos_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (dgvProductos.Columns[e.ColumnIndex].Name == "ColumnaAccion")
+            if (dgvProductos.Columns[e.ColumnIndex].Name != "ColumnaAccion") return;
+
+            var selected = (ProductoVM)dgvProductos.CurrentRow.DataBoundItem;
+
+            txbCodigoEditar.Text = selected.Codigo;
+            txbDescripcionEditar.Text = selected.Descripcion;
+            txbPrecioCompraEditar.Text = selected.PrecioCompra;
+            txbPrecioVentaEditar.Text = selected.PrecioVenta;
+            txbCantidadEditar.Value = selected.Cantidad;
+
+            cbbCategoriaEditar.EstablecerValor(selected.IdCategoria);
+            cbbHabilitado.EstablecerValor(selected.Activo);
+
+            cbbMedidaLocalEditar.EstablecerValor(selected.ClaveMedidaLocal);
+            cbbUnidadSATEditar.EstablecerValor(selected.ClaveUnidadSAT);
+            cbbProdServEditar.EstablecerValor(selected.ClaveProdServSAT);
+            cbbObjetoImpEditar.EstablecerValor(selected.ObjetoImp);
+            cbbImpuestoEditar.EstablecerValor(selected.Impuesto);
+
+            MostrarTab(tabEditar.Name);
+        }
+
+        private async void btnGuardarEditar_Click(object sender, EventArgs e)
+        {
+            if (!ValidarEditar()) return;
+
+            var selected = (ProductoVM)dgvProductos.CurrentRow.DataBoundItem;
+
+            var p = new Producto
             {
-                var productoSeleccionado = (ProductoVM)dgvProductos.CurrentRow.DataBoundItem;
+                IdProducto = selected.IdProducto,
 
+                RefCategoria = new Categoria { IdCategoria = ((OpcionCombo)cbbCategoriaEditar.SelectedItem).Valor },
 
-                cbbCategoriaEditar.EstablecerValor(productoSeleccionado.IdCategoria);
-                txbCodigoEditar.Text = productoSeleccionado.Codigo;
-                txbDescripcionEditar.Text = productoSeleccionado.Descripcion;
-                txbPrecioCompraEditar.Text = productoSeleccionado.PrecioCompra;
-                txbPrecioVentaEditar.Text = productoSeleccionado.PrecioVenta;
-                txbCantidadEditar.Value = productoSeleccionado.Cantidad;
-                cbbHabilitado.EstablecerValor(productoSeleccionado.Activo);
+                Codigo = txbCodigoEditar.Text.Trim(),
+                Descripcion = txbDescripcionEditar.Text.Trim(),
+                PrecioCompra = Convert.ToDecimal(txbPrecioCompraEditar.Text),
+                PrecioVenta = Convert.ToDecimal(txbPrecioVentaEditar.Text),
+                Cantidad = (int)txbCantidadEditar.Value,
+                Activo = ((OpcionCombo)cbbHabilitado.SelectedItem).Valor,
 
-                MostrarTab(tabEditar.Name);
-                cbbCategoriaEditar.Select();
+                ClaveMedidaLocal = ((OpcionCombo)cbbMedidaLocalEditar.SelectedItem).Valor.ToString(),
+                ClaveUnidadSAT = ((OpcionCombo)cbbUnidadSATEditar.SelectedItem).Valor.ToString(),
+                ClaveProdServSAT = ((OpcionCombo)cbbProdServEditar.SelectedItem).Valor.ToString(),
+                ObjetoImp = ((OpcionCombo)cbbObjetoImpEditar.SelectedItem).Valor.ToString(),
+                Impuesto = ((OpcionCombo)cbbImpuestoEditar.SelectedItem).Valor.ToString()
+            };
+
+            var resp = await _productoService.Editar(p);
+
+            if (resp != "")
+            {
+                MessageBox.Show(resp);
+                return;
             }
+
+            await MostrarProductos();
+            MostrarTab(tabLista.Name);
+        }
+
+        private bool ValidarEditar()
+        {
+            if (string.IsNullOrWhiteSpace(txbCodigoEditar.Text)) return false;
+            if (string.IsNullOrWhiteSpace(txbDescripcionEditar.Text)) return false;
+            if (cbbCategoriaEditar.SelectedItem == null) return false;
+
+            return true;
         }
 
         private void btnVolverEditar_Click(object sender, EventArgs e)
         {
             MostrarTab(tabLista.Name);
-        }
-
-        private async void btnGuardarEditar_Click(object sender, EventArgs e)
-        {
-            if (txbCodigoEditar.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar el codigo");
-                return;
-            }
-            if (txbDescripcionEditar.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar la descripcion");
-                return;
-            }
-
-            if (txbPrecioCompraEditar.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar el precio compra");
-                return;
-            }
-
-            if (txbPrecioVentaEditar.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar el precio venta");
-                return;
-            }
-
-            if (txbCantidadEditar.Text.Trim() == "")
-            {
-                MessageBox.Show("Debe ingresar la cantidad");
-                return;
-            }
-
-
-            decimal preciocompra = 0;
-            decimal precioventa = 0;
-
-            if (!decimal.TryParse(txbPrecioCompraEditar.Text, out preciocompra))
-            {
-                MessageBox.Show("Precio compra - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                txbPrecioCompraEditar.Select();
-                return;
-            }
-
-            if (!decimal.TryParse(txbPrecioVentaEditar.Text, out precioventa))
-            {
-                MessageBox.Show("Precio venta - Formato moneda incorrecto", "Mensaje", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                txbPrecioVentaEditar.Select();
-                return;
-            }
-
-            var productoSeleccionado = (ProductoVM)dgvProductos.CurrentRow.DataBoundItem;
-            var objeto = new Producto
-            {
-                IdProducto = productoSeleccionado.IdProducto,
-                RefCategoria = new Categoria { IdCategoria = ((OpcionCombo)cbbCategoriaEditar.SelectedItem!).Valor },
-                Codigo = txbCodigoEditar.Text.Trim(),
-                Descripcion = txbDescripcionEditar.Text.Trim(),
-                PrecioCompra = preciocompra,
-                PrecioVenta = precioventa,
-                Cantidad = Convert.ToInt32(txbCantidadEditar.Value),
-                Activo = ((OpcionCombo)cbbHabilitado.SelectedItem!).Valor
-            };
-
-            var respuesta = await _productoService.Editar(objeto);
-
-            if (respuesta != "")
-            {
-                MessageBox.Show(respuesta);
-            }
-            else
-            {
-                await MostrarProductos();
-                MostrarTab(tabLista.Name);
-            }
         }
     }
 }

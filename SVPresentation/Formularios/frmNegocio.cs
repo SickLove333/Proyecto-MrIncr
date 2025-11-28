@@ -2,12 +2,7 @@
 using SVServices.Interfaces;
 using SVServices.Recursos.Cloudinary;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -15,94 +10,192 @@ namespace SVPresentation.Formularios
 {
     public partial class frmNegocio : Form
     {
-
         private readonly INegocioService _negocioService;
         private readonly ICloudinaryService _cloudinaryService;
-        OpenFileDialog _openFileDialog = new OpenFileDialog();
-        Negocio _negocio = new Negocio();
-        public frmNegocio(INegocioService negocioService, ICloudinaryService cloudinaryService)
+        private readonly IRegimenFiscalSATService _regimenService;
+
+        private OpenFileDialog _openFileDialog = new OpenFileDialog();
+        private Negocio _negocioActual = new Negocio();
+
+        public frmNegocio(INegocioService negocioService,
+                          ICloudinaryService cloudinaryService,
+                          IRegimenFiscalSATService regimenService)
         {
             InitializeComponent();
             _negocioService = negocioService;
             _cloudinaryService = cloudinaryService;
+            _regimenService = regimenService;
         }
 
+        // ============================================================
+        // LOAD
+        // ============================================================
         private async void frmNegocio_Load(object sender, EventArgs e)
         {
-            _openFileDialog.Filter = "Escoger imagen (*.JPG;*.PNG) | *.jpg;*.png";
             pbLogo.SizeMode = PictureBoxSizeMode.StretchImage;
+            _openFileDialog.Filter = "Imágenes (*.jpg;*.png)|*.jpg;*.png";
 
-            _negocio = await _negocioService.Obtener();
-
-            txbRazonSocial.Text = _negocio.RazonSocial;
-            txbRuc.Text = _negocio.RUC;
-            txbDireccion.Text = _negocio.Direccion;
-            txbCelular.Text = _negocio.Celular;
-            txbCorreo.Text = _negocio.Correo;
-            txbSimboloMoneda.Text = _negocio.SimboloMoneda;
-
-            if (_negocio.UrlLogo != "")
-                pbLogo.ImageLocation = _negocio.UrlLogo;
-
-
+            await CargarRegimenes();
+            await CargarNegocio();
         }
 
-        private void btnBuscar_Click(object sender, EventArgs e)
+        // ============================================================
+        // Cargar catálogo SAT (Régimen Fiscal)
+        // ============================================================
+        private async Task CargarRegimenes()
+        {
+            var lista = await _regimenService.Lista();
+
+            var items = lista.ConvertAll(r =>
+                new Utilidades.Objetos.OpcionCombo
+                {
+                    Texto = $"{r.IdRegimenFiscal} - {r.Descripcion}",
+                    Valor = r.IdRegimenFiscal
+                });
+
+            cbbRegimenFiscal.InsertarItems(items.ToArray());
+        }
+
+        // ============================================================
+        // Cargar datos de negocio
+        // ============================================================
+        private async Task CargarNegocio()
+        {
+            _negocioActual = await _negocioService.Obtener();
+
+            if (_negocioActual == null)
+            {
+                MessageBox.Show("No se pudieron cargar los datos del negocio.");
+                return;
+            }
+
+            // Datos generales
+            txbRazonSocial.Text = _negocioActual.RazonSocial;
+            txbRFC.Text = _negocioActual.RFC;
+            txbCodigoPostal.Text = _negocioActual.CodigoPostal;
+            txbDireccion.Text = _negocioActual.Direccion;
+            txbTelefono.Text = _negocioActual.Telefono;
+            txbCorreo.Text = _negocioActual.Correo;
+            txbSimboloMoneda.Text = _negocioActual.SimboloMoneda;
+
+            // Régimen Fiscal SAT
+            if (_negocioActual.IdRegimenFiscal > 0)
+                cbbRegimenFiscal.EstablecerValor(_negocioActual.IdRegimenFiscal);
+
+            // Logo
+            if (!string.IsNullOrWhiteSpace(_negocioActual.UrlLogo))
+                pbLogo.ImageLocation = _negocioActual.UrlLogo;
+        }
+
+        // ============================================================
+        // Seleccionar imagen
+        // ============================================================
+        private void btnBuscarImagen_Click(object sender, EventArgs e)
         {
             if (_openFileDialog.ShowDialog() == DialogResult.OK)
             {
-                _openFileDialog.OpenFile();
-                pbLogo.Image = Image.FromFile(_openFileDialog.FileName);
-
                 txbRutaImagen.Text = _openFileDialog.FileName;
+                pbLogo.Image = Image.FromFile(_openFileDialog.FileName);
             }
         }
 
+        // ============================================================
+        // Guardar (Actualizar)
+        // ============================================================
         private async void btnGuardar_Click(object sender, EventArgs e)
         {
-            CloudinaryResponse cloudinaryResponse = new CloudinaryResponse();
-            Negocio objeto = new Negocio();
+            // VALIDACIONES
+            if (!ValidarCampos())
+                return;
 
-            if(_openFileDialog.FileName != "")
+            // Si seleccionaron imagen, subirla
+            if (!string.IsNullOrWhiteSpace(txbRutaImagen.Text))
+                await SubirImagen();
+
+            // Actualizar datos del negocio
+            await GuardarDatosNegocio();
+
+            MessageBox.Show("La información del negocio fue actualizada correctamente.",
+                            "Correcto",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+
+            await CargarNegocio();
+        }
+
+        // ============================================================
+        // VALIDAR CAMPOS
+        // ============================================================
+        private bool ValidarCampos()
+        {
+            if (string.IsNullOrWhiteSpace(txbRazonSocial.Text))
             {
-              cloudinaryResponse =
-                    await _cloudinaryService.SubirImagen(_openFileDialog.SafeFileName, _openFileDialog.OpenFile());
-
-                if (cloudinaryResponse.PublicId != "" ) {
-
-                    if(_negocio.NombreLogo != "")
-                    await _cloudinaryService.EliminarImagen(_negocio.NombreLogo);
-
-                    objeto.NombreLogo = cloudinaryResponse.PublicId;
-                    objeto.UrlLogo = cloudinaryResponse.SecureUrl;
-
-                    _negocio.NombreLogo = cloudinaryResponse.PublicId;
-                    _negocio.UrlLogo = cloudinaryResponse.SecureUrl;
-                }
-
+                MessageBox.Show("Debe ingresar la Razón Social.");
+                return false;
             }
-            else
+
+            if (string.IsNullOrWhiteSpace(txbRFC.Text) || txbRFC.Text.Length < 12 || txbRFC.Text.Length > 13)
             {
-                objeto.NombreLogo = _negocio.NombreLogo;
-                objeto.UrlLogo = _negocio.UrlLogo;
+                MessageBox.Show("Debe ingresar un RFC válido (12 o 13 caracteres).");
+                return false;
             }
 
+            if (string.IsNullOrWhiteSpace(txbCodigoPostal.Text) || txbCodigoPostal.Text.Length != 5)
+            {
+                MessageBox.Show("Debe ingresar un Código Postal válido (5 dígitos).");
+                return false;
+            }
 
-            objeto.RazonSocial = txbRazonSocial.Text;
-            objeto.RUC = txbRuc.Text;
-            objeto.Direccion = txbDireccion.Text;
-            objeto.Celular = txbCelular.Text;
-            objeto.Correo = txbCorreo.Text;
-            objeto.SimboloMoneda = txbSimboloMoneda.Text;
+            if (cbbRegimenFiscal.SelectedItem == null)
+            {
+                MessageBox.Show("Debe seleccionar un Régimen Fiscal del SAT.");
+                return false;
+            }
 
-            await _negocioService.Editar(objeto);
+            return true;
+        }
 
-            MessageBox.Show("La información fue actualizada");
+        // ============================================================
+        // SUBIR IMAGEN
+        // ============================================================
+        private async Task SubirImagen()
+        {
+            // Subir logo nuevo
+            var imgResult = await _cloudinaryService.SubirImagen(
+                _openFileDialog.SafeFileName,
+                _openFileDialog.OpenFile());
 
-            txbRutaImagen.Text = "";
-            _openFileDialog = new OpenFileDialog();
-            _openFileDialog.Filter = "Escoger imagen (*.JPG;*.PNG) | *.jpg;*.png";
+            if (string.IsNullOrWhiteSpace(imgResult.PublicId))
+            {
+                MessageBox.Show("No se pudo subir la imagen. Intente de nuevo.");
+                return;
+            }
 
+            // Si existía un logo anterior, eliminarlo
+            if (!string.IsNullOrWhiteSpace(_negocioActual.NombreLogo))
+                await _cloudinaryService.EliminarImagen(_negocioActual.NombreLogo);
+
+            _negocioActual.NombreLogo = imgResult.PublicId;
+            _negocioActual.UrlLogo = imgResult.SecureUrl;
+        }
+
+        // ============================================================
+        // GUARDAR INFORMACIÓN DEL NEGOCIO
+        // ============================================================
+        private async Task GuardarDatosNegocio()
+        {
+            var regimen = (Utilidades.Objetos.OpcionCombo)cbbRegimenFiscal.SelectedItem;
+
+            _negocioActual.RazonSocial = txbRazonSocial.Text.Trim();
+            _negocioActual.RFC = txbRFC.Text.Trim().ToUpper();
+            _negocioActual.CodigoPostal = txbCodigoPostal.Text.Trim();
+            _negocioActual.IdRegimenFiscal = regimen.Valor;
+            _negocioActual.Direccion = txbDireccion.Text.Trim();
+            _negocioActual.Telefono = txbTelefono.Text.Trim();
+            _negocioActual.Correo = txbCorreo.Text.Trim();
+            _negocioActual.SimboloMoneda = txbSimboloMoneda.Text.Trim();
+
+            await _negocioService.Editar(_negocioActual);
         }
     }
 }
